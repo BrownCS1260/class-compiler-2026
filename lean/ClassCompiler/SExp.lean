@@ -32,29 +32,31 @@ def parse_sym : Parser S_exp :=
 S_exp.Sym <$> (manyChars $
   satisfy $ λ ch => ch.isAlphanum ∨ ch ∈ ['+', '-', '*', '?'])
 
-unsafe def parse_lst_aux (cont : Parser S_exp) : Parser (List S_exp) := do
-  let l ← cont
-  (do
-    let _ ← pchar ')'
-    pure [l]) <|>
-  (do
-    let _ ← pchar ' '
-    List.cons l <$> parse_lst_aux cont)
+mutual
+  partial def parse_lst_aux : Parser (List S_exp) := do
+    let l ← parse_S_exp
+    (do
+      let _ ← pchar ')'
+      pure [l]) <|>
+    (do
+      let _ ← pchar ' '
+      List.cons l <$> parse_lst_aux)
 
-unsafe def parse_lst (cont : Parser S_exp) : Parser S_exp :=
-S_exp.Lst <$> (do
-  let _ ← pchar '('
-  parse_lst_aux cont)
+  partial def parse_lst : Parser S_exp :=
+  S_exp.Lst <$> (do
+    let _ ← pchar '('
+    parse_lst_aux)
 
-unsafe def parse_S_exp : Parser S_exp :=
-parse_lst parse_S_exp <|> parse_num <|> parse_sym
+  partial def parse_S_exp : Parser S_exp :=
+  parse_lst <|> parse_num <|> parse_sym
+end
 
-unsafe def S_exp_of_String (s : String) : S_exp :=
+def S_exp_of_String (s : String) : S_exp :=
 match parse_S_exp.run s with
 | Except.ok s => s
 | Except.error _ => S_exp.Sym "ERROR"
 
-unsafe def Ast_of_S_exp : S_exp → Option Ast
+def Ast_of_S_exp : S_exp → Option Ast
 | S_exp.Num n => Ast.Num n
 | S_exp.Sym "true" => Ast.True
 | S_exp.Sym "false" => Ast.False

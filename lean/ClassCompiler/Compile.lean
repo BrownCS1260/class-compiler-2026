@@ -30,19 +30,19 @@ def compile (prog : Ast) : List Directive :=
   compile_exp prog ++
   [ Ret ]
 
-unsafe def compile_string (s : String) : List Directive :=
+def compile_string (s : String) : List Directive :=
 let sexp := S_exp_of_String s;
 match Ast_of_S_exp sexp with
 | some ast => compile ast
 | none => panic! "parser error"
 
-unsafe def compile_string_to_string (s : String) : String :=
+def compile_string_to_string (s : String) : String :=
 String.join $ ((compile_string s).map String_of_Directive).intersperse "\n"
 
-unsafe def compile_to_file (s : String) : IO Unit :=
+def compile_to_file (s : String) : IO Unit :=
 IO.FS.writeFile (System.mkFilePath [".", "program.s"]) (compile_string_to_string s)
 
-unsafe def compile_and_run (s : String) : IO Unit := do
+def compile_and_run (s : String) : IO Unit := do
   compile_to_file s
   _ ← IO.Process.run { cmd := "nasm", args := #["program.s", "-f", "elf64", "-o", "program.o"] }
   _ ← IO.Process.run { cmd := "gcc", args := #["--no-pie", "program.o", "runtime.o", "-o", "program", "-z", "noexecstack"] }

@@ -29,7 +29,7 @@ def interpret_exp : Ast → Option Value
   | some (Integer i) => Integer (i - 1)
   | _ => none
 
-unsafe def interpret_string (s : String) : Option Value :=
+def interpret_string (s : String) : Option Value :=
 let sexp := S_exp_of_String s;
 match Ast_of_S_exp sexp with
 | some ast => interpret_exp ast
