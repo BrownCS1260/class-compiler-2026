@@ -17,15 +17,22 @@ instance : Repr S_exp where
 
 open Std.Internal.Parsec String
 
--- Parses a nonnegative integer literal, failing if it does not fit in an `Int64`.
+-- Parses an integer literal with an optional leading `-`, failing if it lies
+-- outside [`min_int`, `max_int`] (i.e., [-2^61, 2^61 - 1]).
 def parse_num : Parser S_exp :=
 S_exp.Num <$> do
+  -- Only commit to a negative number if a digit follows the `-`, so that
+  -- symbols like `-` still parse via `parse_sym`.
+  let neg ← (attempt do
+      let _ ← pchar '-'
+      if (← peek!).isDigit then pure true else fail "expected digit") <|> pure false
   let dgs ← many1 digit
-  let n := (String.ofList dgs.toList).toNat!
-  if n ≤ Int64.maxValue.toInt.toNat then
-    pure (Int64.ofNat n)
+  let n : Int := (String.ofList dgs.toList).toNat!
+  let v := if neg then -n else n
+  if min_int.toInt ≤ v ∧ v ≤ max_int.toInt then
+    pure (Int64.ofInt v)
   else
-    fail s!"integer literal {n} is too large for a 64-bit integer"
+    fail s!"integer literal {v} is out of range [{min_int.toInt}, {max_int.toInt}]"
 
 
 def parse_sym : Parser S_exp :=
