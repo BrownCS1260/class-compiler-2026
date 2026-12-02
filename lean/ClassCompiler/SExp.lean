@@ -1,8 +1,8 @@
-import Lean.Data.Parsec
+import Std.Internal.Parsec
 import ClassCompiler.Ast
 
 inductive S_exp
-| Num (i : Nat)
+| Num (i : Int64)
 | Sym (s : String)
 | Lst (l : List S_exp)
 
@@ -15,33 +15,38 @@ instance : Repr S_exp where
   reprPrec := λ s _ => S_exp.to_String s
 
 
-open Lean
+open Std.Internal.Parsec String
 
-def parse_num : Parsec S_exp :=
+-- Parses a nonnegative integer literal, failing if it does not fit in an `Int64`.
+def parse_num : Parser S_exp :=
 S_exp.Num <$> do
-  let dgs ← Parsec.many1 (Parsec.digit)
-  pure dgs.toList.asString.toNat!
+  let dgs ← many1 digit
+  let n := (String.ofList dgs.toList).toNat!
+  if n ≤ Int64.maxValue.toInt.toNat then
+    pure (Int64.ofNat n)
+  else
+    fail s!"integer literal {n} is too large for a 64-bit integer"
 
 
-def parse_sym : Parsec S_exp :=
-S_exp.Sym <$> (Parsec.manyChars $
-  Parsec.satisfy $ λ ch => ch.isAlphanum ∨ ch ∈ ['+', '-', '*', '?'])
+def parse_sym : Parser S_exp :=
+S_exp.Sym <$> (manyChars $
+  satisfy $ λ ch => ch.isAlphanum ∨ ch ∈ ['+', '-', '*', '?'])
 
-unsafe def parse_lst_aux (cont : Parsec S_exp) : Parsec (List S_exp) := do
+unsafe def parse_lst_aux (cont : Parser S_exp) : Parser (List S_exp) := do
   let l ← cont
   (do
-    let _ ← Parsec.pchar ')'
+    let _ ← pchar ')'
     pure [l]) <|>
   (do
-    let _ ← Parsec.pchar ' '
+    let _ ← pchar ' '
     List.cons l <$> parse_lst_aux cont)
 
-unsafe def parse_lst (cont : Parsec S_exp) : Parsec S_exp :=
+unsafe def parse_lst (cont : Parser S_exp) : Parser S_exp :=
 S_exp.Lst <$> (do
-  let _ ← Parsec.pchar '('
+  let _ ← pchar '('
   parse_lst_aux cont)
 
-unsafe def parse_S_exp : Parsec S_exp :=
+unsafe def parse_S_exp : Parser S_exp :=
 parse_lst parse_S_exp <|> parse_num <|> parse_sym
 
 unsafe def S_exp_of_String (s : String) : S_exp :=

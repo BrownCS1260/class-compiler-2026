@@ -4,7 +4,7 @@ import ClassCompiler.SExp
 open Directive Operand Register Ast
 
 inductive Value
-| Integer (i : Int)
+| Integer (i : Int64)
 | Boolean (b : Bool)
 
 def Value.to_String : Value → String

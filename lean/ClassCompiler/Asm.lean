@@ -6,7 +6,7 @@ def String_of_Register : Register → String
 
 inductive Operand
 | Reg (r : Register)
-| Imm (i : Nat)
+| Imm (i : Int64)
 
 def is_Register : Operand → Bool
 | (Operand.Reg _) => true

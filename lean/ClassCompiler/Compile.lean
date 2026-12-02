@@ -3,13 +3,13 @@ import ClassCompiler.SExp
 
 open Directive Operand Register Ast
 
-def num_shift := 2
-def num_mask := 0b11
-def num_tag := 0b00
+def num_shift : Int64 := 2
+def num_mask : Int64 := 0b11
+def num_tag : Int64 := 0b00
 
-def bool_shift := 7
-def bool_mask := 0b1111111
-def bool_tag := 0b0011111
+def bool_shift : Int64 := 7
+def bool_mask : Int64 := 0b1111111
+def bool_tag : Int64 := 0b0011111
 
 
 def compile_exp : Ast → List Directive

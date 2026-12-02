@@ -5,18 +5,18 @@ import ClassCompiler.Interpret
 open Directive Register Operand
 
 structure ProcessorState where
-  rax : Nat
-  rcx : Nat
+  rax : Int64
+  rcx : Int64
 
-def ProcessorState.regVal (st : ProcessorState) : Register → Nat
+def ProcessorState.regVal (st : ProcessorState) : Register → Int64
 | Rax => st.rax
 | Rcx => st.rcx
 
-def ProcessorState.opVal (st : ProcessorState) : Operand → Nat
+def ProcessorState.opVal (st : ProcessorState) : Operand → Int64
 | Imm i => i
 | Reg r => st.regVal r
 
-def ProcessorState.setReg (st : ProcessorState) (val : Nat) : Register → ProcessorState
+def ProcessorState.setReg (st : ProcessorState) (val : Int64) : Register → ProcessorState
 | Rax => { st with rax := val }
 | Rcx => { st with rcx := val }
 
