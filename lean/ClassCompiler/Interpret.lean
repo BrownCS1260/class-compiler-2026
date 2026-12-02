@@ -17,16 +17,16 @@ instance : Repr Value where
 open Value
 
 def interpret_exp : Ast → Option Value
-| Num n => Integer n
+| Num n => Integer (wrap_int n)
 | Ast.True => Boolean true
 | Ast.False => Boolean false
 | Add1 arg =>
   match interpret_exp arg with
-  | some (Integer i) => Integer (i + 1)
+  | some (Integer i) => Integer (wrap_int (i + 1))
   | _ => none
 | Sub1 arg =>
   match interpret_exp arg with
-  | some (Integer i) => Integer (i - 1)
+  | some (Integer i) => Integer (wrap_int (i - 1))
   | _ => none
 
 def interpret_string (s : String) : Option Value :=
